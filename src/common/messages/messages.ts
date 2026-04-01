@@ -23,6 +23,8 @@ export const ERROR_MESSAGES = {
   EMAIL_ALREADY_EXISTS: 'Email already registered',
   DATABASE_ERROR: 'Database error occurred',
   SESSION_CREATION_ERROR: 'Failed to create session token',
+  SESSION_INVALID: 'Invalid session',
+  SESSION_EXPIRED: 'Session expired',
   CASSANDRA_CONNECTION_FAILED: 'Cassandra connection failed: {{error}}',
   CASSANDRA_INITIALIZATION_FAILED: 'Cassandra initialization failed: {{error}}',
   CASSANDRA_QUERY_FAILED: 'Cassandra query failed: {{error}}',

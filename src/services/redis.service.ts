@@ -1,7 +1,7 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { createClient, RedisClientType } from 'redis';
+import { ConfigService } from '@nestjs/config';
 import { LoggerService } from './logger.service';
-import { DynamicConfigService } from './dynamic-config.service';
 import { interpolateMessage, INFO_MESSAGES, ERROR_MESSAGES } from '../common/messages';
 
 @Injectable()
@@ -9,20 +9,20 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   private client: RedisClientType;
 
   constructor(
-    private dynamicConfigService: DynamicConfigService,
+    private configService: ConfigService,
     private logger: LoggerService,
   ) {}
 
   async onModuleInit() {
-    const host = this.dynamicConfigService.getConfig<string>('redisHost');
-    const port = this.dynamicConfigService.getConfig<number>('redisPort');
-    const password = this.dynamicConfigService.getConfig<string>('redisPassword');
-    const db = this.dynamicConfigService.getConfig<number>('redisDb');
+    const host = this.configService.get<string>('REDIS_HOST', 'localhost');
+    const port = this.configService.get<number>('REDIS_PORT', 6379);
+    const password = this.configService.get<string>('REDIS_PASSWORD');
+    const db = this.configService.get<number>('REDIS_DB', 0);
 
     this.client = createClient({
       host,
       port,
-      password: password || undefined,
+      password: password || 'admin',
       db,
     } as any);
 
@@ -81,21 +81,26 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     data: Record<string, any>,
     ttl: number,
   ): Promise<void> {
-    const sessionKey = `session:${sessionToken}`;
-    const metadataKey = `session:metadata:${sessionToken}`;
-    
-    // Store actual session data with TTL
-    await this.set(sessionKey, JSON.stringify(data), ttl);
-    
-    // Store metadata without TTL (or with longer TTL) for tracking
-    const metadata = {
-      createdAt: new Date().toISOString(),
-      expiresAt: new Date(Date.now() + ttl * 1000).toISOString(),
-      token: sessionToken,
-    };
-    
-    // Store metadata with a longer TTL (2x session TTL) to track expired sessions
-    await this.set(metadataKey, JSON.stringify(metadata), ttl * 2);
+    try {
+      const sessionKey = `session:${sessionToken}`;
+      const metadataKey = `session:metadata:${sessionToken}`;
+      
+      // Store actual session data with TTL
+      await this.set(sessionKey, JSON.stringify(data), ttl);
+      
+      // Store metadata without TTL (or with longer TTL) for tracking
+      const metadata = {
+        createdAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + ttl * 1000).toISOString(),
+        token: sessionToken,
+      };
+      
+      // Store metadata with a longer TTL (2x session TTL) to track expired sessions
+      await this.set(metadataKey, JSON.stringify(metadata), ttl * 2);
+    } catch (error) {
+      console.error('Error storing session in Redis:', error);
+      throw error;
+    }
   }
 
   /**

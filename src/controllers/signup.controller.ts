@@ -4,8 +4,7 @@ import { SignupRequestDto } from '../common/dto/auth.dto';
 import { LoginResponseDto } from '../common/dto/auth.dto';
 
 // The signup endpoint behaves very similarly to login but creates a user
-// record first. It is protected by the global ApiKeyGuard defined in
-// AppModule, so all requests must provide a valid API key (header or query).
+// record first.
 
 @Controller('api/auth')
 export class SignupController {

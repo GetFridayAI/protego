@@ -308,34 +308,9 @@ RESPONSE (plaintext JSON)
 
 ## Usage Example
 
-### Client-Side (JavaScript/TypeScript)
+### Client-Side
 
-```typescript
-import { ApiEncryptionHelper } from './utils/api-encryption.helper';
-
-// Initialize encryption helper
-const helper = new ApiEncryptionHelper('0123456789abcdef0123456789abcdef');
-
-// Encrypt payload
-const encrypted = helper.encrypt({
-  email: 'user@example.com',
-  password: 'mypassword'
-});
-
-// Send with API key
-const response = await fetch('http://localhost:3000/api/auth/login', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'X-API-Key': 'your-64-char-api-key'
-  },
-  body: JSON.stringify(encrypted)
-});
-
-// Response is plaintext JSON
-const result = await response.json();
-console.log(result);
-```
+Clients must encrypt payloads using AES-256-GCM before sending requests. Refer to [SECURITY_SETUP.md](SECURITY_SETUP.md#step-1-encrypt-login-credentials) for encryption implementation details.
 
 ### Server-Side (NestJS)
 

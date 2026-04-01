@@ -1,1 +1,1 @@
-export * from './errors/error-codes';
+export * from './error-codes';

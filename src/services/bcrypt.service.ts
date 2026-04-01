@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { DynamicConfigService } from './dynamic-config.service';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class BcryptService {
-  constructor(private dynamicConfigService: DynamicConfigService) {}
+  constructor(private configService: ConfigService) {}
 
   private getSaltRounds(): number {
-    return this.dynamicConfigService.getConfigWithFallback('bcryptRounds', 10);
+    return this.configService.get<number>('BCRYPT_ROUNDS', 10);
   }
 
   async hash(password: string): Promise<string> {

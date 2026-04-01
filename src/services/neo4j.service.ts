@@ -1,27 +1,27 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
-import { Driver, neo4j } from 'neo4j';
+import * as neo4j from 'neo4j-driver';
+import { ConfigService } from '@nestjs/config';
 import { LoggerService } from './logger.service';
-import { DynamicConfigService } from './dynamic-config.service';
 import { interpolateMessage, INFO_MESSAGES } from '../common/messages';
 
 @Injectable()
 export class Neo4jService implements OnModuleInit, OnModuleDestroy {
-  private driver: Driver;
+  private driver: neo4j.Driver;
 
   constructor(
-    private dynamicConfigService: DynamicConfigService,
+    private configService: ConfigService,
     private logger: LoggerService,
   ) {}
 
   async onModuleInit() {
-    const scheme = this.dynamicConfigService.getConfig<string>('neo4jScheme');
-    const host = this.dynamicConfigService.getConfig<string>('neo4jHost');
-    const port = this.dynamicConfigService.getConfig<number>('neo4jPort');
-    const username = this.dynamicConfigService.getConfig<string>('neo4jUsername');
-    const password = this.dynamicConfigService.getConfig<string>('neo4jPassword');
+    const scheme = this.configService.get<string>('NEO4J_SCHEME', 'neo4j');
+    const host = this.configService.get<string>('NEO4J_HOST', 'localhost');
+    const port = this.configService.get<number>('NEO4J_PORT', 7687);
+    const username = this.configService.get<string>('NEO4J_USERNAME', 'neo4j');
+    const password = this.configService.get<string>('NEO4J_PASSWORD', 'qwerty123456');
 
     const uri = `${scheme}://${host}:${port}`;
-
+    
     this.driver = neo4j.driver(uri, neo4j.auth.basic(username, password));
 
     // Verify connectivity
@@ -35,7 +35,7 @@ export class Neo4jService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  getDriver(): Driver {
+  getDriver(): neo4j.Driver {
     return this.driver;
   }
 
@@ -44,6 +44,8 @@ export class Neo4jService implements OnModuleInit, OnModuleDestroy {
     try {
       const result = await session.run(query, parameters);
       return result;
+    } catch (error) {
+      throw error;
     } finally {
       await session.close();
     }

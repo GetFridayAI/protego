@@ -2,7 +2,8 @@ import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { getEnvFilePath } from './config/env.loader';
-import { DynamicConfigService } from './services/dynamic-config.service';
+import { ConfigService } from '@nestjs/config';
+import { LoggerService } from './services/logger.service';
 import { interpolateMessage, INFO_MESSAGES } from './common/messages/messages';
 import * as dotenv from 'dotenv';
 import * as fs from 'fs';
@@ -18,13 +19,10 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   // Get config service
-  const configService = app.get(DynamicConfigService);
+  const configService = app.get(ConfigService);
 
-  // Wait a moment to ensure config is loaded
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-
-  const port = configService.getConfigWithFallback('port', 3000);
-  const env = configService.getEnvironment();
+  const port = configService.get<number>('PORT', 3000);
+  const env = configService.get<string>('NODE_ENV', 'development');
 
   await app.listen(port);
   console.log(

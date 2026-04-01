@@ -117,20 +117,6 @@ console.log(JSON.stringify({
 }));
 ```
 
-Or use the provided helper:
-
-```typescript
-import { ApiEncryptionHelper } from './utils/api-encryption.helper';
-
-const helper = new ApiEncryptionHelper('0123456789abcdef0123456789abcdef');
-const encrypted = helper.encrypt({
-  email: 'user@example.com',
-  password: 'mypassword'
-});
-
-console.log(encrypted);
-```
-
 ### 2. Send Encrypted Request with API Key
 
 ```bash
@@ -151,11 +137,12 @@ Using JavaScript/Fetch:
 const apiKey = 'your-64-char-api-key';
 const encryptionKey = '0123456789abcdef0123456789abcdef';
 
-const helper = new ApiEncryptionHelper(encryptionKey);
-const encrypted = helper.encrypt({
-  email: 'user@example.com',
-  password: 'mypassword'
-});
+// Encrypt payload using Node.js crypto or client-side crypto library
+const encrypted = {
+  ciphertext: 'encrypted-hex-value',
+  iv: 'iv-as-hex',
+  authTag: 'auth-tag-as-hex'
+};
 
 const response = await fetch('http://localhost:3000/api/auth/login', {
   method: 'POST',
@@ -277,13 +264,7 @@ echo "your-key" | grep -E '^[a-f0-9]{64}$'
 }
 ```
 
-2. Verify encryption key matches server:
-```typescript
-const helper = new ApiEncryptionHelper('0123456789abcdef0123456789abcdef');
-const encrypted = helper.encrypt({ test: 'data' });
-const decrypted = helper.decrypt(encrypted);
-// Should output: { test: 'data' }
-```
+2. Verify encryption key matches server by testing with your crypto implementation
 
 ## Next Steps
 

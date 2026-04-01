@@ -81,7 +81,6 @@ export class AuthService {
 
       // Generate session token
       const sessionToken = generateSessionToken();
-
       // Store session in Redis with metadata
       const sessionTtl = parseInt(
         this.configService.get('app.jwtExpiration') || '86400', // 24 hours default
@@ -118,7 +117,7 @@ export class AuthService {
    */
   async signup(data: SignupRequestDto): Promise<LoginResponseDto> {
     try {
-      if (!data.email || !data.encryptedPassword) {
+      if (!data || !data.email || !data.encryptedPassword) {
         this.logger.warn(WARNING_MESSAGES.LOGIN_MISSING_INFO, {
           email: data.email ? 'provided' : 'missing',
         });
